@@ -138,10 +138,48 @@ export default async function handler(req, res) {
       }
     }
 
-    const resendKey = process.env.RESEND_API_KEY;
     const smtpUser = process.env.SMTP_USER;
     const smtpPass = process.env.SMTP_PASS;
+    const resendKey = process.env.RESEND_API_KEY;
 
+    // 1. Prefer SMTP (e.g. Gmail App Password) when configured — sends to ANY recipient without a custom domain
+    if (smtpUser && smtpPass) {
+      const smtpHost = process.env.SMTP_HOST || 'smtp.gmail.com';
+      const smtpPort = Number(process.env.SMTP_PORT || 465);
+      const secure = smtpPort === 465;
+
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure,
+        auth: { user: smtpUser, pass: smtpPass },
+      });
+
+      const html = buildHtmlEmail({ senderName, subject, message, stickers: loaded, useCid: true });
+
+      const info = await transporter.sendMail({
+        from: `"${senderName.replace(/"/g, '')}" <${smtpUser}>`,
+        to: recipients.join(', '),
+        subject,
+        text: `${message}\n\n— Warmly, ${senderName}`,
+        html,
+        attachments: loaded.map((s) => ({
+          filename: s.filename,
+          content: s.buffer,
+          cid: s.cid,
+          contentDisposition: 'attachment',
+        })),
+      });
+
+      return res.status(200).json({
+        ok: true,
+        provider: 'smtp',
+        id: info.messageId,
+        attachedCount: loaded.length,
+      });
+    }
+
+    // 2. Fallback to Resend API (requires a verified domain in Resend to send to other recipients)
     if (resendKey) {
       const fromAddress = process.env.EMAIL_FROM || 'CPC Christmas Office <onboarding@resend.dev>';
       const html = buildHtmlEmail({ senderName, subject, message, stickers: loaded, useCid: false });
@@ -175,42 +213,6 @@ export default async function handler(req, res) {
         ok: true,
         provider: 'resend',
         id: data.id,
-        attachedCount: loaded.length,
-      });
-    }
-
-    if (smtpUser && smtpPass) {
-      const smtpHost = process.env.SMTP_HOST || 'smtp.gmail.com';
-      const smtpPort = Number(process.env.SMTP_PORT || 465);
-      const secure = smtpPort === 465;
-
-      const transporter = nodemailer.createTransport({
-        host: smtpHost,
-        port: smtpPort,
-        secure,
-        auth: { user: smtpUser, pass: smtpPass },
-      });
-
-      const html = buildHtmlEmail({ senderName, subject, message, stickers: loaded, useCid: true });
-
-      const info = await transporter.sendMail({
-        from: `"${senderName.replace(/"/g, '')}" <${smtpUser}>`,
-        to: recipients.join(', '),
-        subject,
-        text: `${message}\n\n— Warmly, ${senderName}`,
-        html,
-        attachments: loaded.map((s) => ({
-          filename: s.filename,
-          content: s.buffer,
-          cid: s.cid,
-          contentDisposition: 'attachment',
-        })),
-      });
-
-      return res.status(200).json({
-        ok: true,
-        provider: 'smtp',
-        id: info.messageId,
         attachedCount: loaded.length,
       });
     }
