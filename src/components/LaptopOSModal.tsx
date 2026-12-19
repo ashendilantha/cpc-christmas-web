@@ -9,12 +9,14 @@ import {
   Play,
   RotateCcw,
   RotateCw,
+  Sparkles,
   Trash2,
   Upload,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
+import { CardMakerApp } from './CardMakerApp';
 
 interface LaptopOSModalProps {
   open: boolean;
@@ -40,7 +42,7 @@ function formatTime(sec: number): string {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
-type WinApp = 'none' | 'thispc' | 'recycle' | 'notes' | 'mediaplayer';
+type WinApp = 'none' | 'thispc' | 'recycle' | 'notes' | 'mediaplayer' | 'cardmaker';
 
 export function LaptopOSModal({
   open,
@@ -192,6 +194,15 @@ export function LaptopOSModal({
               <FileText size={26} className="win-icon-emerald" />
               <span>Holiday Notes</span>
             </button>
+
+            <button
+              type="button"
+              className={`win-icon-btn ${activeApp === 'cardmaker' ? 'selected' : ''}`}
+              onClick={() => setActiveApp('cardmaker')}
+            >
+              <Sparkles size={26} className="win-icon-rose" />
+              <span>Card Maker</span>
+            </button>
           </div>
 
           {/* Active Windows App Window */}
@@ -203,6 +214,7 @@ export function LaptopOSModal({
                   {activeApp === 'recycle' && 'Recycle Bin'}
                   {activeApp === 'notes' && 'Holiday Notes — Notepad'}
                   {activeApp === 'mediaplayer' && 'Windows Media Player'}
+                  {activeApp === 'cardmaker' && 'Christmas Greeting Card Maker — CPC IT Team'}
                 </span>
                 <button
                   type="button"
@@ -417,6 +429,8 @@ export function LaptopOSModal({
                   </div>
                 </div>
               )}
+
+              {activeApp === 'cardmaker' && <CardMakerApp />}
             </div>
           )}
 
@@ -454,6 +468,14 @@ export function LaptopOSModal({
                 title="Holiday Notes"
               >
                 <FileText size={15} />
+              </button>
+              <button
+                type="button"
+                className={`win-pin-btn ${activeApp === 'cardmaker' ? 'active' : ''}`}
+                onClick={() => setActiveApp('cardmaker')}
+                title="Christmas Card Maker"
+              >
+                <Sparkles size={15} />
               </button>
             </div>
 
