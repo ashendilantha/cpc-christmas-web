@@ -1,20 +1,27 @@
 import { MutableRefObject, useEffect, useRef, useState } from 'react';
 import {
   Cable,
+  Check,
+  CheckCircle2,
   FileText,
   Film,
   HardDrive,
+  Loader2,
+  Mail,
   Monitor,
+  Paperclip,
   Pause,
   Play,
   RotateCcw,
   RotateCw,
+  Send,
   Trash2,
   Upload,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
+import { STICKER_URLS } from './StickerStripe';
 
 interface LaptopOSModalProps {
   open: boolean;
@@ -40,7 +47,7 @@ function formatTime(sec: number): string {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
-type WinApp = 'none' | 'thispc' | 'recycle' | 'notes' | 'mediaplayer';
+type WinApp = 'none' | 'thispc' | 'recycle' | 'notes' | 'mediaplayer' | 'mail';
 
 export function LaptopOSModal({
   open,
@@ -64,6 +71,75 @@ export function LaptopOSModal({
   const [activeApp, setActiveApp] = useState<WinApp>('mediaplayer');
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+
+  // Christmas Mail app state
+  const [mailTo, setMailTo] = useState('');
+  const [mailSenderName, setMailSenderName] = useState('IT Team — Ceylon Petroleum Corporation');
+  const [mailSubject, setMailSubject] = useState('Merry Christmas from CPC IT Team!');
+  const [mailMessage, setMailMessage] = useState(
+    'Wishing you a joyful Christmas filled with warmth, peace, and happiness, and a wonderful New Year ahead!'
+  );
+  const [attachedStickers, setAttachedStickers] = useState<number[]>([1]);
+  const [mailSending, setMailSending] = useState(false);
+  const [mailStatus, setMailStatus] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
+  const toggleStickerAttachment = (stickerNum: number) => {
+    setAttachedStickers((prev) => {
+      if (prev.includes(stickerNum)) {
+        return prev.filter((id) => id !== stickerNum);
+      }
+      if (prev.length >= 12) return prev;
+      return [...prev, stickerNum];
+    });
+  };
+
+  const handleSendEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedTo = mailTo.trim();
+    if (!trimmedTo) {
+      setMailStatus({ type: 'error', text: 'Please enter a receiver email address.' });
+      return;
+    }
+
+    setMailSending(true);
+    setMailStatus(null);
+    try {
+      const resp = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: trimmedTo,
+          senderName: mailSenderName.trim() || 'IT Team — Ceylon Petroleum Corporation',
+          subject: mailSubject.trim() || 'Merry Christmas from CPC IT Team!',
+          message: mailMessage.trim(),
+          stickerIds: attachedStickers,
+        }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        setMailStatus({
+          type: 'error',
+          text: data.error || 'Could not send email. Please check email server configuration.',
+        });
+      } else {
+        setMailStatus({
+          type: 'success',
+          text: `Email sent to ${trimmedTo} with ${data.attachedCount ?? attachedStickers.length} sticker(s)!`,
+        });
+        setMailTo('');
+      }
+    } catch {
+      setMailStatus({
+        type: 'error',
+        text: 'Network error while reaching /api/send-email. Deploy to Vercel to use the email API.',
+      });
+    } finally {
+      setMailSending(false);
+    }
+  };
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -192,17 +268,27 @@ export function LaptopOSModal({
               <FileText size={26} className="win-icon-emerald" />
               <span>Holiday Notes</span>
             </button>
+
+            <button
+              type="button"
+              className={`win-icon-btn ${activeApp === 'mail' ? 'selected' : ''}`}
+              onClick={() => setActiveApp('mail')}
+            >
+              <Mail size={26} className="win-icon-rose" />
+              <span>Send Email</span>
+            </button>
           </div>
 
           {/* Active Windows App Window */}
           {activeApp !== 'none' && (
-            <div className="win-app-window">
+            <div className={`win-app-window ${activeApp === 'mail' ? 'win-mail-window' : ''}`}>
               <div className="win-app-titlebar">
                 <span className="win-app-title">
                   {activeApp === 'thispc' && 'This PC — File Explorer'}
                   {activeApp === 'recycle' && 'Recycle Bin'}
                   {activeApp === 'notes' && 'Holiday Notes — Notepad'}
                   {activeApp === 'mediaplayer' && 'Windows Media Player'}
+                  {activeApp === 'mail' && 'Christmas Mail — Send Team Stickers'}
                 </span>
                 <button
                   type="button"
@@ -417,6 +503,150 @@ export function LaptopOSModal({
                   </div>
                 </div>
               )}
+
+              {activeApp === 'mail' && (
+                <form className="win-app-body win-mail-layout" onSubmit={handleSendEmail}>
+                  {/* Left: Compose Email Fields */}
+                  <div className="win-mail-compose">
+                    <label className="win-mail-field">
+                      <span>To (Receiver Email)</span>
+                      <input
+                        type="email"
+                        multiple
+                        required
+                        placeholder="colleague@example.com"
+                        value={mailTo}
+                        onChange={(e) => setMailTo(e.target.value)}
+                      />
+                    </label>
+
+                    <div className="win-mail-row">
+                      <label className="win-mail-field">
+                        <span>From Name</span>
+                        <input
+                          type="text"
+                          value={mailSenderName}
+                          onChange={(e) => setMailSenderName(e.target.value)}
+                        />
+                      </label>
+                      <label className="win-mail-field">
+                        <span>Subject</span>
+                        <input
+                          type="text"
+                          value={mailSubject}
+                          onChange={(e) => setMailSubject(e.target.value)}
+                        />
+                      </label>
+                    </div>
+
+                    <label className="win-mail-field win-mail-msg">
+                      <span>Message</span>
+                      <textarea
+                        rows={4}
+                        value={mailMessage}
+                        onChange={(e) => setMailMessage(e.target.value)}
+                      />
+                    </label>
+
+                    {/* Attached Stickers Preview Bar */}
+                    <div className="win-mail-attachments">
+                      <div className="win-mail-att-header">
+                        <Paperclip size={13} />
+                        <span>Attached Stickers ({attachedStickers.length}/12)</span>
+                        {attachedStickers.length > 0 && (
+                          <button
+                            type="button"
+                            className="win-mail-clear-btn"
+                            onClick={() => setAttachedStickers([])}
+                          >
+                            Clear all
+                          </button>
+                        )}
+                      </div>
+                      {attachedStickers.length === 0 ? (
+                        <p className="win-mail-att-empty">
+                          Click one or more people stickers on the right to attach them.
+                        </p>
+                      ) : (
+                        <div className="win-mail-att-chips">
+                          {attachedStickers.map((num) => (
+                            <div key={num} className="win-mail-att-chip">
+                              <img
+                                src={STICKER_URLS[num - 1]}
+                                alt={`Sticker ${num}`}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => toggleStickerAttachment(num)}
+                                aria-label={`Remove sticker ${num}`}
+                              >
+                                <X size={10} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {mailStatus && (
+                      <div className={`win-mail-status ${mailStatus.type}`}>
+                        {mailStatus.type === 'success' && <CheckCircle2 size={14} />}
+                        <span>{mailStatus.text}</span>
+                      </div>
+                    )}
+
+                    <div className="win-mail-actions">
+                      <button
+                        type="submit"
+                        className="win-ctrl-btn primary win-mail-send-btn"
+                        disabled={mailSending}
+                      >
+                        {mailSending ? (
+                          <>
+                            <Loader2 size={14} className="spin" />
+                            <span>Sending...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Send size={14} />
+                            <span>Send Email</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Right: Team / People Sticker Picker */}
+                  <div className="win-mail-picker">
+                    <div className="win-mail-picker-head">
+                      <strong>People Stickers</strong>
+                      <span>Click to attach</span>
+                    </div>
+                    <div className="win-mail-sticker-grid">
+                      {STICKER_URLS.map((url, idx) => {
+                        const num = idx + 1;
+                        const selected = attachedStickers.includes(num);
+                        return (
+                          <button
+                            key={num}
+                            type="button"
+                            className={`win-mail-sticker-item ${selected ? 'selected' : ''}`}
+                            onClick={() => toggleStickerAttachment(num)}
+                            title={selected ? `Remove sticker #${num}` : `Attach sticker #${num}`}
+                          >
+                            <img src={url} alt={`Team sticker ${num}`} loading="lazy" />
+                            {selected && (
+                              <span className="win-mail-sticker-check">
+                                <Check size={11} />
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </form>
+              )}
             </div>
           )}
 
@@ -454,6 +684,14 @@ export function LaptopOSModal({
                 title="Holiday Notes"
               >
                 <FileText size={15} />
+              </button>
+              <button
+                type="button"
+                className={`win-pin-btn ${activeApp === 'mail' ? 'active' : ''}`}
+                onClick={() => setActiveApp('mail')}
+                title="Christmas Mail"
+              >
+                <Mail size={15} />
               </button>
             </div>
 

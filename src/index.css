@@ -1334,3 +1334,296 @@ body,
     transform: scale(1.12);
   }
 }
+
+/* ============================================================================
+   WINDOWS 11 CHRISTMAS MAIL APP (LaptopOSModal)
+   ============================================================================ */
+.win-icon-rose {
+  color: #fb7185;
+}
+
+.win-mail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 14px;
+  height: 100%;
+  overflow: hidden;
+  padding: 14px;
+}
+
+@media (max-width: 760px) {
+  .win-mail-layout {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+}
+
+.win-mail-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.win-mail-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.win-mail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.win-mail-field span {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #cbd5e1;
+}
+
+.win-mail-field input,
+.win-mail-field textarea {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 15, 28, 0.72);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.78rem;
+  padding: 8px 10px;
+  outline: none;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.win-mail-field input:focus,
+.win-mail-field textarea:focus {
+  border-color: rgba(245, 198, 107, 0.75);
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.win-mail-field textarea {
+  resize: vertical;
+  min-height: 68px;
+  line-height: 1.45;
+}
+
+.win-mail-attachments {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 8px 10px;
+}
+
+.win-mail-att-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #f5c66b;
+  margin-bottom: 6px;
+}
+
+.win-mail-clear-btn {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.68rem;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.win-mail-clear-btn:hover {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.win-mail-att-empty {
+  margin: 0;
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.win-mail-att-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.win-mail-att-chip {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(245, 198, 107, 0.5);
+  background: #0f172a;
+}
+
+.win-mail-att-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.win-mail-att-chip button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.win-mail-att-chip button:hover {
+  background: #dc2626;
+}
+
+.win-mail-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.win-mail-status.success {
+  background: rgba(22, 163, 74, 0.18);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #bbf7d0;
+}
+
+.win-mail-status.error {
+  background: rgba(220, 38, 38, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+.win-mail-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.win-mail-send-btn {
+  padding: 8px 16px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.win-mail-send-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.win-mail-picker {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(10, 15, 28, 0.55);
+  overflow: hidden;
+}
+
+.win-mail-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 11px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.win-mail-picker-head strong {
+  font-size: 0.75rem;
+  color: #f8fafc;
+}
+
+.win-mail-picker-head span {
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+
+.win-mail-sticker-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 9px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+
+.win-mail-sticker-item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  background: #0f172a;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+
+.win-mail-sticker-item:hover {
+  transform: scale(1.04);
+  border-color: rgba(245, 198, 107, 0.65);
+}
+
+.win-mail-sticker-item.selected {
+  border-color: #f5c66b;
+  box-shadow: 0 0 0 1px rgba(245, 198, 107, 0.45);
+}
+
+.win-mail-sticker-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.win-mail-sticker-check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.spin {
+  animation: spin-anim 0.9s linear infinite;
+}
+
+@keyframes spin-anim {
+  to {
+    transform: rotate(360deg);
+  }
+}
