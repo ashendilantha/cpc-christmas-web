@@ -153,7 +153,7 @@ function Laptop({
 }: {
   position: [number, number, number];
   rotationY?: number;
-  screenTex: THREE.CanvasTexture;
+  screenTex: THREE.Texture;
   bodyColor?: string;
 }) {
   return (
@@ -193,7 +193,7 @@ function DesktopMonitor({
 }: {
   position: [number, number, number];
   rotationY?: number;
-  screenTex: THREE.CanvasTexture;
+  screenTex: THREE.Texture;
 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>

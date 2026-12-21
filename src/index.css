@@ -816,8 +816,8 @@ body,
 .win-desktop {
   position: relative;
   height: min(68vh, 520px);
-  background: radial-gradient(circle at 60% 42%, rgba(59, 130, 246, 0.55), transparent 55%),
-    linear-gradient(135deg, #0b1c3b 0%, #153c78 52%, #0c172e 100%);
+  background: linear-gradient(rgba(8, 12, 24, 0.2), rgba(8, 12, 24, 0.25)),
+    url('/cpc-wallpaper.jpg') center / cover no-repeat;
   display: flex;
   padding: 16px 16px 56px;
   gap: 16px;

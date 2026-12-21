@@ -906,7 +906,7 @@ function HwMonitor({
 }: {
   position: [number, number, number];
   rotationY?: number;
-  screenTex: THREE.CanvasTexture;
+  screenTex: THREE.Texture;
 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>

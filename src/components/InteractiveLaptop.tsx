@@ -11,7 +11,7 @@ interface InteractiveLaptopProps {
   onOpenLaptop: () => void;
 }
 
-/** Procedural miniature Windows 11 desktop texture shown on the 3D laptop screen */
+/** Procedural miniature Windows 11 desktop texture with CPC Christmas wallpaper */
 function createWindowsDesktopTexture(): THREE.CanvasTexture {
   const w = 512;
   const h = 320;
@@ -20,58 +20,60 @@ function createWindowsDesktopTexture(): THREE.CanvasTexture {
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
 
-  // Rich blue/winter bloom wallpaper
+  const drawOverlay = () => {
+    // Desktop icons on left
+    const icons = [
+      { label: 'This PC', color: '#60a5fa' },
+      { label: 'Recycle Bin', color: '#cbd5e1' },
+      { label: 'Media Player', color: '#f59e0b' },
+      { label: 'Card Maker', color: '#fb7185' },
+      { label: 'Terminal', color: '#4ade80' },
+    ];
+    icons.forEach((ic, i) => {
+      const y = 14 + i * 50;
+      ctx.fillStyle = ic.color;
+      ctx.fillRect(18, y, 22, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.fillText(ic.label, 12, y + 30);
+    });
+
+    // Bottom frosted Windows taskbar
+    ctx.fillStyle = 'rgba(12, 18, 32, 0.86)';
+    ctx.fillRect(0, h - 26, w, 26);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(w / 2 - 44, h - 20, 13, 13);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(w / 2 - 22, h - 20, 13, 13);
+    ctx.fillStyle = '#f43f5e';
+    ctx.fillRect(w / 2, h - 20, 13, 13);
+    ctx.fillStyle = '#34d399';
+    ctx.fillRect(w / 2 + 22, h - 20, 13, 13);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '10px sans-serif';
+    ctx.fillText('10:55 AM', w - 58, h - 9);
+  };
+
+  // Initial dark crimson-navy fallback before wallpaper finishes loading
   const grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, '#0f2547');
-  grad.addColorStop(0.5, '#1b4988');
-  grad.addColorStop(1, '#0d1b36');
+  grad.addColorStop(0, '#4a0d16');
+  grad.addColorStop(1, '#0c1f3d');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
-
-  // Subtle glowing bloom swirl in center
-  const rad = ctx.createRadialGradient(w * 0.56, h * 0.45, 10, w * 0.56, h * 0.45, 150);
-  rad.addColorStop(0, 'rgba(96, 165, 250, 0.72)');
-  rad.addColorStop(0.5, 'rgba(37, 99, 235, 0.35)');
-  rad.addColorStop(1, 'rgba(15, 23, 42, 0)');
-  ctx.fillStyle = rad;
-  ctx.fillRect(0, 0, w, h);
-
-  // Desktop icons on left (This PC, Recycle Bin, Media Player, Notes)
-  const icons = [
-    { label: 'This PC', color: '#60a5fa' },
-    { label: 'Recycle Bin', color: '#cbd5e1' },
-    { label: 'Media Player', color: '#f59e0b' },
-    { label: 'Holiday Notes', color: '#a7f3d0' },
-  ];
-  icons.forEach((ic, i) => {
-    const y = 20 + i * 56;
-    ctx.fillStyle = ic.color;
-    ctx.fillRect(20, y, 26, 22);
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '10px sans-serif';
-    ctx.fillText(ic.label, 14, y + 35);
-  });
-
-  // Bottom frosted Windows taskbar
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-  ctx.fillRect(0, h - 28, w, 28);
-  // Centered Windows Start logo + app pins
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(w / 2 - 36, h - 21, 14, 14);
-  ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(w / 2 - 14, h - 21, 14, 14);
-  ctx.fillStyle = '#f43f5e';
-  ctx.fillRect(w / 2 + 8, h - 21, 14, 14);
-  ctx.fillStyle = '#34d399';
-  ctx.fillRect(w / 2 + 30, h - 21, 14, 14);
-
-  // Clock on right
-  ctx.fillStyle = '#e2e8f0';
-  ctx.font = '10px sans-serif';
-  ctx.fillText('10:55 AM', w - 58, h - 10);
+  drawOverlay();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+
+  const img = new Image();
+  img.onload = () => {
+    ctx.drawImage(img, 0, 0, w, h);
+    drawOverlay();
+    tex.needsUpdate = true;
+  };
+  img.src = '/cpc-wallpaper.jpg';
+
   return tex;
 }
 

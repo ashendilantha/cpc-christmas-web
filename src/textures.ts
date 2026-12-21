@@ -94,72 +94,19 @@ export function createCeilingTexture(): THREE.CanvasTexture {
   return texture;
 }
 
+let sharedWallpaperTexture: THREE.Texture | null = null;
+
 /**
- * Generates a realistic dark-mode code editor screen for the developer laptops/monitors.
+ * Loads the CPC / CEYPETCO Christmas wallpaper for every PC monitor across all offices.
  */
-export function createCodeScreenTexture(variant = 0): THREE.CanvasTexture {
-  const w = 512;
-  const h = 320;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
-
-  // Dark IDE background
-  ctx.fillStyle = '#141821';
-  ctx.fillRect(0, 0, w, h);
-
-  // Top bar
-  ctx.fillStyle = '#1e2432';
-  ctx.fillRect(0, 0, w, 24);
-  const dotColors = ['#ff5f56', '#ffbd2e', '#27c93f'];
-  dotColors.forEach((c, i) => {
-    ctx.fillStyle = c;
-    ctx.beginPath();
-    ctx.arc(16 + i * 14, 12, 4, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  // Sidebar
-  ctx.fillStyle = '#181d29';
-  ctx.fillRect(0, 24, 96, h - 24);
-  for (let i = 0; i < 10; i++) {
-    ctx.fillStyle = i === variant % 5 ? 'rgba(245, 194, 107, 0.35)' : 'rgba(180, 195, 220, 0.16)';
-    ctx.fillRect(14, 40 + i * 22, 52 + ((i * 19) % 24), 7);
+export function createCodeScreenTexture(_variant = 0): THREE.Texture {
+  if (!sharedWallpaperTexture) {
+    const loader = new THREE.TextureLoader();
+    sharedWallpaperTexture = loader.load('/cpc-wallpaper.jpg');
+    sharedWallpaperTexture.colorSpace = THREE.SRGBColorSpace;
+    sharedWallpaperTexture.anisotropy = 8;
   }
-
-  // Code lines
-  const palette =
-    variant % 2 === 0
-      ? ['#f5c26b', '#7dd3fc', '#a7f3d0', '#fda4af', '#c4b5fd']
-      : ['#93c5fd', '#fcd34d', '#6ee7b7', '#f9a8d4', '#e2e8f0'];
-
-  for (let line = 0; line < 14; line++) {
-    const y = 42 + line * 18;
-    const indent = ((line * 3 + variant) % 4) * 16;
-    let x = 114 + indent;
-    const segments = 2 + ((line + variant) % 3);
-    for (let s = 0; s < segments; s++) {
-      const segW = 28 + (((line + 1) * (s + 3) * 17 + variant * 13) % 72);
-      if (x + segW > w - 18) break;
-      ctx.fillStyle = palette[(line + s + variant) % palette.length];
-      ctx.globalAlpha = 0.85;
-      ctx.fillRect(x, y, segW, 6);
-      x += segW + 10;
-    }
-  }
-  ctx.globalAlpha = 1;
-
-  // Subtle festive status bar at bottom
-  ctx.fillStyle = '#991b1b';
-  ctx.fillRect(0, h - 18, w, 18);
-  ctx.fillStyle = '#fef3c7';
-  ctx.font = 'bold 10px sans-serif';
-  ctx.fillText('  * main   |   Holiday Release v2026.12   |   UTF-8', 10, h - 5);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+  return sharedWallpaperTexture;
 }
 
 /**
