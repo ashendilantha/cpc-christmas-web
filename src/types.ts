@@ -1,4 +1,4 @@
-export type RoomId = 'main' | 'hardware';
+export type RoomId = 'main' | 'hardware' | 'manager' | 'corridor' | 'hw-corridor' | 'mahanama';
 
 export type CameraPresetId =
   | 'overview'
@@ -9,7 +9,13 @@ export type CameraPresetId =
   | 'hw-overview'
   | 'hw-head'
   | 'hw-bench'
-  | 'hw-back';
+  | 'hw-back'
+  | 'corridor-hub'
+  | 'mgr-door'
+  | 'mgr-overview'
+  | 'hw-corridor-hub'
+  | 'mahanama-door'
+  | 'mahanama-overview';
 
 export type LightingMode = 'cozy' | 'festive';
 
@@ -89,6 +95,54 @@ export const CAMERA_PRESETS: CameraPreset[] = [
     position: [7.6, 1.75, 22.35],
     target: [5.35, 1.08, 25.2],
   },
+  // Entrance Corridor Hub (between Door 2 and Door 1 — see both IT Manager Door & Hardware Door!)
+  {
+    id: 'corridor-hub',
+    label: 'Corridor',
+    room: 'corridor',
+    position: [3.95, 1.54, 5.25],
+    target: [3.48, 1.32, 7.65],
+  },
+  // IT Manager Door & 3D PIN Keypad Close-Up (Corridor)
+  {
+    id: 'mgr-door',
+    label: 'IT Manager Keypad',
+    room: 'corridor',
+    position: [3.62, 1.38, 6.76],
+    target: [2.94, 1.33, 6.72],
+  },
+  // IT Manager's Office View (world x: -0.7 -> 2.9, z: 4.3 -> 7.9)
+  {
+    id: 'mgr-overview',
+    label: 'IT Manager Office',
+    room: 'manager',
+    position: [2.42, 1.56, 6.62],
+    target: [0.55, 0.96, 5.95],
+  },
+  // Hardware Corridor Hub (z: 11.4 -> 15.2 — see Mr. Mahanama Door + FIRE EXIT Door 3!)
+  {
+    id: 'hw-corridor-hub',
+    label: 'Hardware Corridor',
+    room: 'hw-corridor',
+    position: [3.95, 1.54, 11.85],
+    target: [3.48, 1.32, 14.35],
+  },
+  // Mr. Mahanama Door & 3D PIN Keypad Close-Up
+  {
+    id: 'mahanama-door',
+    label: 'Mr. Mahanama Keypad',
+    room: 'hw-corridor',
+    position: [3.62, 1.38, 13.86],
+    target: [2.94, 1.33, 13.84],
+  },
+  // Mr. Mahanama's Office View (world x: -0.7 -> 2.85, z: 11.5 -> 15.1)
+  {
+    id: 'mahanama-overview',
+    label: 'Mr. Mahanama Office',
+    room: 'mahanama',
+    position: [2.42, 1.56, 13.78],
+    target: [0.55, 0.96, 13.1],
+  },
 ];
 
 export const ROOM_BOUNDS = {
@@ -107,4 +161,40 @@ export const HARDWARE_ROOM_BOUNDS = {
   maxY: 2.75,
   minZ: 19.05,
   maxZ: 26.45,
+};
+
+export const MANAGER_ROOM_BOUNDS = {
+  minX: -0.35,
+  maxX: 2.6,
+  minY: 0.65,
+  maxY: 2.75,
+  minZ: 4.65,
+  maxZ: 7.55,
+};
+
+export const CORRIDOR_DOOR_BOUNDS = {
+  minX: 3.18,
+  maxX: 4.75,
+  minY: 0.75,
+  maxY: 2.55,
+  minZ: 4.5,
+  maxZ: 7.85,
+};
+
+export const HW_CORRIDOR_BOUNDS = {
+  minX: 3.2,
+  maxX: 4.7,
+  minY: 0.75,
+  maxY: 2.55,
+  minZ: 11.55,
+  maxZ: 14.9,
+};
+
+export const MAHANAMA_ROOM_BOUNDS = {
+  minX: -0.35,
+  maxX: 2.58,
+  minY: 0.65,
+  maxY: 2.75,
+  minZ: 11.85,
+  maxZ: 14.75,
 };

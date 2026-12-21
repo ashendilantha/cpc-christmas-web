@@ -10,6 +10,7 @@ import {
   RotateCcw,
   RotateCw,
   Sparkles,
+  Terminal,
   Trash2,
   Upload,
   Volume2,
@@ -17,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { CardMakerApp } from './CardMakerApp';
+import { TerminalApp } from './TerminalApp';
 
 interface LaptopOSModalProps {
   open: boolean;
@@ -42,7 +44,7 @@ function formatTime(sec: number): string {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
-type WinApp = 'none' | 'thispc' | 'recycle' | 'notes' | 'mediaplayer' | 'cardmaker';
+type WinApp = 'none' | 'thispc' | 'recycle' | 'notes' | 'mediaplayer' | 'cardmaker' | 'terminal';
 
 export function LaptopOSModal({
   open,
@@ -203,6 +205,15 @@ export function LaptopOSModal({
               <Sparkles size={26} className="win-icon-rose" />
               <span>Card Maker</span>
             </button>
+
+            <button
+              type="button"
+              className={`win-icon-btn ${activeApp === 'terminal' ? 'selected' : ''}`}
+              onClick={() => setActiveApp('terminal')}
+            >
+              <Terminal size={26} className="win-icon-term" />
+              <span>Terminal</span>
+            </button>
           </div>
 
           {/* Active Windows App Window */}
@@ -215,6 +226,7 @@ export function LaptopOSModal({
                   {activeApp === 'notes' && 'Holiday Notes — Notepad'}
                   {activeApp === 'mediaplayer' && 'Windows Media Player'}
                   {activeApp === 'cardmaker' && 'Christmas Greeting Card Maker — CPC IT Team'}
+                  {activeApp === 'terminal' && 'Terminal — cpc-it@office:~'}
                 </span>
                 <button
                   type="button"
@@ -431,6 +443,7 @@ export function LaptopOSModal({
               )}
 
               {activeApp === 'cardmaker' && <CardMakerApp />}
+              {activeApp === 'terminal' && <TerminalApp />}
             </div>
           )}
 
@@ -476,6 +489,14 @@ export function LaptopOSModal({
                 title="Christmas Card Maker"
               >
                 <Sparkles size={15} />
+              </button>
+              <button
+                type="button"
+                className={`win-pin-btn ${activeApp === 'terminal' ? 'active' : ''}`}
+                onClick={() => setActiveApp('terminal')}
+                title="CTF Terminal"
+              >
+                <Terminal size={15} />
               </button>
             </div>
 

@@ -20,7 +20,7 @@ export default function App() {
   const [presetTrigger, setPresetTrigger] = useState(0);
   const [walkMode, setWalkMode] = useState<WalkSequenceMode>('intro');
   const [walkRunId, setWalkRunId] = useState(0);
-  const [lightingMode, setLightingMode] = useState<LightingMode>('festive');
+  const [lightingMode, setLightingMode] = useState<LightingMode>('cozy');
   const [snowIntensity, setSnowIntensity] = useState<SnowIntensity>('gentle');
   const [greetingOpen, setGreetingOpen] = useState(false);
   const [selectedSticker, setSelectedSticker] = useState<number | null>(null);
@@ -40,6 +40,8 @@ export default function App() {
   const [radioPlaying, setRadioPlaying] = useState(false);
   const [radioTrackIdx, setRadioTrackIdx] = useState(0);
   const [radioVolume, setRadioVolume] = useState(0.55);
+  const [itManagerUnlocked, setItManagerUnlocked] = useState(false);
+  const [mahanamaUnlocked, setMahanamaUnlocked] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -90,6 +92,21 @@ export default function App() {
     if (walkMode === 'to-hardware') {
       setActiveRoom('hardware');
       setActivePreset('hw-overview');
+    } else if (walkMode === 'to-corridor') {
+      setActiveRoom('corridor');
+      setActivePreset('corridor-hub');
+    } else if (walkMode === 'to-hw-corridor' || walkMode === 'from-mahanama') {
+      setActiveRoom('hw-corridor');
+      setActivePreset('hw-corridor-hub');
+    } else if (walkMode === 'enter-mahanama-from-door') {
+      setActiveRoom('mahanama');
+      setActivePreset('mahanama-overview');
+    } else if (walkMode === 'to-manager-door') {
+      setActiveRoom('corridor');
+      setActivePreset('mgr-door');
+    } else if (walkMode === 'to-manager' || walkMode === 'enter-manager-from-door') {
+      setActiveRoom('manager');
+      setActivePreset('mgr-overview');
     } else {
       setActiveRoom('main');
       setActivePreset('overview');
@@ -99,31 +116,133 @@ export default function App() {
 
   const handleReplayIntro = useCallback(() => {
     setGreetingOpen(false);
+    setItManagerUnlocked(false);
+    setMahanamaUnlocked(false);
     setActiveRoom('main');
     setActivePreset('overview');
     setWalkMode('intro');
     setWalkRunId((n) => n + 1);
   }, []);
 
+  const handleMainExitDoorClick = useCallback(() => {
+    if (walkMode !== 'none') return;
+    setGreetingOpen(false);
+    setLaptopOpen(false);
+    setItManagerUnlocked(false);
+    setMahanamaUnlocked(false);
+    if (activeRoom === 'corridor') {
+      setWalkMode('from-corridor');
+    } else {
+      setWalkMode('to-corridor');
+    }
+    setWalkRunId((n) => n + 1);
+  }, [walkMode, activeRoom]);
+
+  const handleCorridorDoor1Click = useCallback(() => {
+    if (walkMode !== 'none') return;
+    setGreetingOpen(false);
+    setLaptopOpen(false);
+    setItManagerUnlocked(false);
+    setMahanamaUnlocked(false);
+    setWalkMode('to-hw-corridor');
+    setWalkRunId((n) => n + 1);
+  }, [walkMode]);
+
   const handleEnterHardwareSide = useCallback(() => {
     if (walkMode !== 'none') return;
     setGreetingOpen(false);
     setLaptopOpen(false);
+    setItManagerUnlocked(false);
+    setMahanamaUnlocked(false);
     setWalkMode('to-hardware');
     setWalkRunId((n) => n + 1);
   }, [walkMode]);
 
   const handleReturnToMain = useCallback(() => {
     if (walkMode !== 'none') return;
-    setWalkMode('to-main');
+    if (activeRoom === 'manager') {
+      setItManagerUnlocked(false);
+    }
+    if (activeRoom === 'mahanama') {
+      setMahanamaUnlocked(false);
+    }
+    setWalkMode(
+      activeRoom === 'manager'
+        ? 'from-manager'
+        : activeRoom === 'corridor'
+          ? 'from-corridor'
+          : 'to-main'
+    );
     setWalkRunId((n) => n + 1);
-  }, [walkMode]);
+  }, [walkMode, activeRoom]);
 
-  const handleWalkComplete = useCallback((destRoom: RoomId) => {
-    setActiveRoom(destRoom);
-    setActivePreset(destRoom === 'hardware' ? 'hw-overview' : 'overview');
-    setWalkMode('none');
+  const handleMahanamaDoorClick = useCallback(() => {
+    if (walkMode !== 'none') return;
+    setGreetingOpen(false);
+    setLaptopOpen(false);
+    if (activeRoom === 'mahanama') {
+      setMahanamaUnlocked(false);
+      setWalkMode('from-mahanama');
+      setWalkRunId((n) => n + 1);
+    } else {
+      setActiveRoom('hw-corridor');
+      setActivePreset('mahanama-door');
+      setPresetTrigger((n) => n + 1);
+    }
+  }, [walkMode, activeRoom]);
+
+  const handleMahanamaUnlock = useCallback(() => {
+    setMahanamaUnlocked(true);
+    setWalkMode('enter-mahanama-from-door');
+    setWalkRunId((n) => n + 1);
   }, []);
+
+  const handleItManagerDoorClick = useCallback(() => {
+    if (walkMode !== 'none' && walkMode !== 'intro') return;
+    setGreetingOpen(false);
+    setLaptopOpen(false);
+    if (activeRoom === 'manager') {
+      setItManagerUnlocked(false);
+      setWalkMode('from-manager');
+      setWalkRunId((n) => n + 1);
+    } else if (activeRoom === 'corridor') {
+      setActivePreset('mgr-door');
+      setPresetTrigger((n) => n + 1);
+    } else {
+      setItManagerUnlocked(false);
+      setWalkMode('to-manager-door');
+      setWalkRunId((n) => n + 1);
+    }
+  }, [walkMode, activeRoom]);
+
+  const handleItManagerUnlock = useCallback(() => {
+    setItManagerUnlocked(true);
+    setWalkMode(activeRoom === 'corridor' ? 'enter-manager-from-door' : 'to-manager');
+    setWalkRunId((n) => n + 1);
+  }, [activeRoom]);
+
+  const handleWalkComplete = useCallback(
+    (destRoom: RoomId) => {
+      setActiveRoom(destRoom);
+      setActivePreset(
+        destRoom === 'hardware'
+          ? 'hw-overview'
+          : destRoom === 'manager'
+            ? 'mgr-overview'
+            : destRoom === 'mahanama'
+              ? 'mahanama-overview'
+              : destRoom === 'hw-corridor'
+                ? 'hw-corridor-hub'
+                : destRoom === 'corridor'
+                  ? walkMode === 'to-corridor'
+                    ? 'corridor-hub'
+                    : 'mgr-door'
+                  : 'overview'
+      );
+      setWalkMode('none');
+    },
+    [walkMode]
+  );
 
   const handleToggleLighting = useCallback(() => {
     setLightingMode((prev) => (prev === 'cozy' ? 'festive' : 'cozy'));
@@ -199,8 +318,16 @@ export default function App() {
               walkMode={isLoading ? 'none' : walkMode}
               walkRunId={walkRunId}
               onWalkComplete={handleWalkComplete}
+              onMainExitDoorClick={handleMainExitDoorClick}
+              onCorridorDoor1Click={handleCorridorDoor1Click}
               onEnterHardwareSide={handleEnterHardwareSide}
               onReturnToMain={handleReturnToMain}
+              itManagerUnlocked={itManagerUnlocked}
+              onItManagerDoorClick={handleItManagerDoorClick}
+              onItManagerUnlock={handleItManagerUnlock}
+              mahanamaUnlocked={mahanamaUnlocked}
+              onMahanamaDoorClick={handleMahanamaDoorClick}
+              onMahanamaUnlock={handleMahanamaUnlock}
               lightingMode={lightingMode}
               onToggleLighting={handleToggleLighting}
               snowIntensity={snowIntensity}
@@ -239,6 +366,8 @@ export default function App() {
         onReplayIntro={handleReplayIntro}
         onEnterHardwareSide={handleEnterHardwareSide}
         onReturnToMain={handleReturnToMain}
+        itManagerUnlocked={itManagerUnlocked}
+        onItManagerDoorClick={handleItManagerDoorClick}
         lightingMode={lightingMode}
         onToggleLighting={handleToggleLighting}
         snowIntensity={snowIntensity}

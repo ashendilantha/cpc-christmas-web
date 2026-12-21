@@ -11,6 +11,8 @@ import { CameraRig, WalkSequenceMode } from './CameraRig';
 import { StickerStripe } from './StickerStripe';
 import { CeilingProjector } from './CeilingProjector';
 import { HardwareOffice } from './HardwareOffice';
+import { ITManagerOffice } from './ITManagerOffice';
+import { MahanamaOffice } from './MahanamaOffice';
 
 interface SceneProps {
   activeRoom: RoomId;
@@ -19,8 +21,16 @@ interface SceneProps {
   walkMode: WalkSequenceMode;
   walkRunId: number;
   onWalkComplete: (destRoom: RoomId) => void;
+  onMainExitDoorClick: () => void;
+  onCorridorDoor1Click: () => void;
   onEnterHardwareSide: () => void;
   onReturnToMain: () => void;
+  itManagerUnlocked: boolean;
+  onItManagerDoorClick: () => void;
+  onItManagerUnlock: () => void;
+  mahanamaUnlocked: boolean;
+  onMahanamaDoorClick: () => void;
+  onMahanamaUnlock: () => void;
   lightingMode: LightingMode;
   onToggleLighting: () => void;
   snowIntensity: SnowIntensity;
@@ -54,8 +64,16 @@ export function Scene({
   walkMode,
   walkRunId,
   onWalkComplete,
+  onMainExitDoorClick,
+  onCorridorDoor1Click,
   onEnterHardwareSide,
   onReturnToMain,
+  itManagerUnlocked,
+  onItManagerDoorClick,
+  onItManagerUnlock,
+  mahanamaUnlocked,
+  onMahanamaDoorClick,
+  onMahanamaUnlock,
   lightingMode,
   onToggleLighting,
   snowIntensity,
@@ -83,12 +101,17 @@ export function Scene({
 }: SceneProps) {
   const treeLightRef = useRef<THREE.PointLight>(null);
   const fairyFillRef = useRef<THREE.PointLight>(null);
-  const [doorStates, setDoorStates] = useState<[number, number, number, number]>([0, 0, 0, 0]);
+  const [doorStates, setDoorStates] = useState<
+    [number, number, number, number, number, number]
+  >([0, 0, 0, 0, 0, 0]);
   const [draggingCable, setDraggingCable] = useState(false);
 
-  const handleDoorsChange = useCallback((d1: number, d2: number, d3: number, d4: number) => {
-    setDoorStates([d1, d2, d3, d4]);
-  }, []);
+  const handleDoorsChange = useCallback(
+    (d1: number, d2: number, d3: number, d4: number, d5: number, d6: number) => {
+      setDoorStates([d1, d2, d3, d4, d5, d6]);
+    },
+    []
+  );
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -200,16 +223,34 @@ export function Scene({
       <OfficeRoom
         door1Target={doorStates[0]}
         door2Target={doorStates[1]}
+        itManagerDoorTarget={doorStates[4]}
+        itManagerUnlocked={itManagerUnlocked}
+        keypadKeyboardActive={activeRoom === 'corridor' && !itManagerUnlocked && !laptopOpen}
         lightingMode={lightingMode}
         onToggleLighting={onToggleLighting}
-        onEnterHardwareSide={onEnterHardwareSide}
+        onMainExitDoorClick={onMainExitDoorClick}
+        onEnterHardwareSide={onCorridorDoor1Click}
+        onItManagerDoorClick={onItManagerDoorClick}
+        onItManagerUnlock={onItManagerUnlock}
       />
+
+      {/* Cozy 3D IT Manager's Office Room behind the left corridor door */}
+      <ITManagerOffice lightingMode={lightingMode} />
+
+      {/* Cozy 3D Mr. Mahanama's Office Room behind the Hardware Corridor right door */}
+      <MahanamaOffice lightingMode={lightingMode} />
 
       {/* Connected Hardware Corridor + IT Hardware Side Room */}
       <HardwareOffice
         fireDoorTarget={doorStates[2]}
         hwDoorTarget={doorStates[3]}
+        mahanamaDoorTarget={doorStates[5]}
+        mahanamaUnlocked={mahanamaUnlocked}
+        mahanamaKeypadActive={activeRoom === 'hw-corridor' && !mahanamaUnlocked && !laptopOpen}
         lightingMode={lightingMode}
+        onEnterHardwareSide={onEnterHardwareSide}
+        onMahanamaDoorClick={onMahanamaDoorClick}
+        onMahanamaUnlock={onMahanamaUnlock}
         onReturnToMain={onReturnToMain}
       />
 

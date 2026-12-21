@@ -11,6 +11,7 @@ import {
   Film,
   HardDrive,
   Laptop,
+  Lock,
   Maximize,
   Maximize2,
   Minimize,
@@ -22,9 +23,11 @@ import {
   RotateCcw,
   RotateCw,
   Server,
+  ShieldCheck,
   Sparkles,
   TreePine,
   LayoutGrid,
+  Unlock,
   Upload,
   UserRound,
   Volume2,
@@ -49,6 +52,8 @@ interface HUDProps {
   onReplayIntro: () => void;
   onEnterHardwareSide: () => void;
   onReturnToMain: () => void;
+  itManagerUnlocked: boolean;
+  onItManagerDoorClick: () => void;
   lightingMode: LightingMode;
   onToggleLighting: () => void;
   snowIntensity: SnowIntensity;
@@ -91,6 +96,12 @@ const PRESET_ICONS: Record<CameraPresetId, typeof LayoutGrid> = {
   'hw-head': UserRound,
   'hw-bench': Server,
   'hw-back': HardDrive,
+  'corridor-hub': DoorOpen,
+  'mgr-door': Lock,
+  'mgr-overview': ShieldCheck,
+  'hw-corridor-hub': DoorOpen,
+  'mahanama-door': Lock,
+  'mahanama-overview': ShieldCheck,
 };
 
 export function HUD({
@@ -102,6 +113,8 @@ export function HUD({
   onReplayIntro,
   onEnterHardwareSide,
   onReturnToMain,
+  itManagerUnlocked,
+  onItManagerDoorClick,
   lightingMode,
   onToggleLighting,
   snowIntensity,
@@ -366,8 +379,8 @@ export function HUD({
                 );
               })}
 
-              {/* Return button shown only while inside IT Hardware Side */}
-              {activeRoom === 'hardware' && (
+              {/* Return button shown while outside Main Office */}
+              {activeRoom !== 'main' && (
                 <button
                   type="button"
                   className="preset-btn"

@@ -7,6 +7,8 @@ import {
   createITManagerSignTexture,
 } from '../textures';
 import { LightingMode } from '../types';
+import { IT_MANAGER_PIN } from './TerminalApp';
+import { DoorPinKeypad3D } from './DoorPinKeypad3D';
 
 const ROOM_W = 10;
 const ROOM_D = 8.4;
@@ -27,9 +29,15 @@ const CORR_LEN = CORR_END_Z - CORR_START_Z; // 7.2m
 interface OfficeRoomProps {
   door1Target: number; // 0 = closed, 1 = open
   door2Target: number; // 0 = closed, 1 = open
+  itManagerDoorTarget: number; // 0 = closed, 1 = open
+  itManagerUnlocked: boolean;
+  keypadKeyboardActive: boolean;
   lightingMode: LightingMode;
   onToggleLighting: () => void;
+  onMainExitDoorClick: () => void;
   onEnterHardwareSide: () => void;
+  onItManagerDoorClick: () => void;
+  onItManagerUnlock: () => void;
 }
 
 /** 3D fluffy pine-tinsel Christmas wreath matching assets/ring.jpeg */
@@ -146,14 +154,19 @@ function ChristmasWreath({
 export function OfficeRoom({
   door1Target,
   door2Target,
+  itManagerDoorTarget,
+  itManagerUnlocked,
+  keypadKeyboardActive,
   lightingMode,
   onToggleLighting,
+  onMainExitDoorClick,
   onEnterHardwareSide,
+  onItManagerDoorClick,
+  onItManagerUnlock,
 }: OfficeRoomProps) {
   const carpetTex = useMemo(() => createCarpetTexture(), []);
   const ceilingTex = useMemo(() => createCeilingTexture(), []);
   const itManagerSignTex = useMemo(() => createITManagerSignTexture(), []);
-  const [itDoorOpen, setItDoorOpen] = useState(false);
   const [switchHovered, setSwitchHovered] = useState(false);
   const [blindsOpen, setBlindsOpen] = useState(true);
   const [cordHovered, setCordHovered] = useState(false);
@@ -213,7 +226,7 @@ export function OfficeRoom({
     }
     // IT Manager side door (swings inward into the IT Manager room, -x)
     if (itDoorHingeRef.current) {
-      const targetIt = itDoorOpen ? Math.PI * 0.44 : 0;
+      const targetIt = itManagerDoorTarget * (Math.PI * 0.48);
       itDoorHingeRef.current.rotation.y = THREE.MathUtils.lerp(
         itDoorHingeRef.current.rotation.y,
         targetIt,
@@ -596,7 +609,7 @@ export function OfficeRoom({
         <group
           onClick={(e) => {
             e.stopPropagation();
-            onEnterHardwareSide();
+            onMainExitDoorClick();
           }}
           onPointerOver={(e) => {
             e.stopPropagation();
@@ -808,11 +821,6 @@ export function OfficeRoom({
               side={2}
             />
           </mesh>
-          {/* Dimly lit adjacent IT Manager office backdrop behind left glass */}
-          <mesh position={[-1.4, ROOM_H / 2, 0]}>
-            <boxGeometry args={[0.08, ROOM_H, CORR_LEN]} />
-            <meshStandardMaterial color="#1d2538" roughness={0.9} />
-          </mesh>
         </group>
 
         {/* === IT MANAGER OFFICE DOOR on Left Corridor Wall (x = 2.9, z = 6.2) === */}
@@ -827,13 +835,22 @@ export function OfficeRoom({
             <meshStandardMaterial color="#f2f3f5" roughness={0.4} />
           </mesh>
 
+          {/* Interactive 3D Electronic PIN Code Keypad Machine right beside IT Manager Door */}
+          <DoorPinKeypad3D
+            position={[0.04, 1.32, 0.68]}
+            expectedPin={IT_MANAGER_PIN}
+            unlocked={itManagerUnlocked}
+            keyboardActive={keypadKeyboardActive}
+            onUnlock={onItManagerUnlock}
+          />
+
           {/* Clickable White-Framed Glass Door Leaf — hinged at z = -0.48 */}
           <group
             ref={itDoorHingeRef}
             position={[0, 0, -0.48]}
             onClick={(e) => {
               e.stopPropagation();
-              setItDoorOpen((prev) => !prev);
+              onItManagerDoorClick();
             }}
             onPointerOver={(e) => {
               e.stopPropagation();
@@ -934,7 +951,21 @@ export function OfficeRoom({
           </mesh>
 
           {/* Single Glass Door Leaf — hinged on RIGHT jamb (x = 4.76), swings inward (-z) */}
-          <group ref={door1HingeRef} position={[4.76, 0, 0]}>
+          <group
+            ref={door1HingeRef}
+            position={[4.76, 0, 0]}
+            onClick={(e) => {
+              e.stopPropagation();
+              onEnterHardwareSide();
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              document.body.style.cursor = 'pointer';
+            }}
+            onPointerOut={() => {
+              document.body.style.cursor = 'auto';
+            }}
+          >
             <group position={[-0.84, 0, 0]}>
               {/* Left & right stiles */}
               <mesh position={[-0.81, 1.1, 0]}>

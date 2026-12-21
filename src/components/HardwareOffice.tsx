@@ -6,11 +6,19 @@ import { LightingMode } from '../types';
 import { MiniTableTree } from './MiniTableTree';
 import { SirCharacter } from './MadamCharacter';
 import { TinySanta } from './TinySanta';
+import { DoorPinKeypad3D } from './DoorPinKeypad3D';
+import { MAHANAMA_PIN } from './TerminalApp';
 
 interface HardwareOfficeProps {
   fireDoorTarget: number; // 0 = closed, 1 = open (Door 3 at z = 15.2)
   hwDoorTarget: number; // 0 = closed, 1 = open (Door 4 at z = 18.6)
+  mahanamaDoorTarget: number; // 0 = closed, 1 = open (Mr. Mahanama door at z = 13.3)
+  mahanamaUnlocked: boolean;
+  mahanamaKeypadActive: boolean;
   lightingMode: LightingMode;
+  onEnterHardwareSide: () => void;
+  onMahanamaDoorClick: () => void;
+  onMahanamaUnlock: () => void;
   onReturnToMain: () => void;
 }
 
@@ -1319,7 +1327,13 @@ function InteractiveHardwareCupboard({
 export function HardwareOffice({
   fireDoorTarget,
   hwDoorTarget,
+  mahanamaDoorTarget,
+  mahanamaUnlocked,
+  mahanamaKeypadActive,
   lightingMode,
+  onEnterHardwareSide,
+  onMahanamaDoorClick,
+  onMahanamaUnlock,
   onReturnToMain,
 }: HardwareOfficeProps) {
   const carpetTex = useMemo(() => {
@@ -1339,8 +1353,7 @@ export function HardwareOffice({
   const hwDoorRef = useRef<THREE.Group>(null);
   const mahanamaDoorRef = useRef<THREE.Group>(null);
   const [doorHovered, setDoorHovered] = useState(false);
-  const [mahanamaDoorOpen, setMahanamaDoorOpen] = useState(false);
-  const [hwDecorLightsOn, setHwDecorLightsOn] = useState(true);
+  const [hwDecorLightsOn, setHwDecorLightsOn] = useState(false);
   const [hwSwitchHovered, setHwSwitchHovered] = useState(false);
 
   useFrame((_, delta) => {
@@ -1362,7 +1375,7 @@ export function HardwareOffice({
       );
     }
     if (mahanamaDoorRef.current) {
-      const target = mahanamaDoorOpen ? 0.55 : 0;
+      const target = mahanamaDoorTarget * (Math.PI * 0.48);
       mahanamaDoorRef.current.rotation.y = THREE.MathUtils.lerp(
         mahanamaDoorRef.current.rotation.y,
         target,
@@ -1391,24 +1404,123 @@ export function HardwareOffice({
           <boxGeometry args={[0.14, ROOM_H, 3.8]} />
           <meshStandardMaterial color="#e4e2df" roughness={0.88} />
         </mesh>
-        <mesh position={[2.9, ROOM_H / 2, 13.3]} receiveShadow>
-          <boxGeometry args={[0.14, ROOM_H, 3.8]} />
+        {/* Right corridor wall with doorway cutout for Mr. Mahanama's Office (z: 12.8 -> 13.8) */}
+        <mesh position={[2.9, ROOM_H / 2, 12.1]} receiveShadow>
+          <boxGeometry args={[0.14, ROOM_H, 1.4]} />
+          <meshStandardMaterial color="#e4e2df" roughness={0.88} />
+        </mesh>
+        <mesh position={[2.9, ROOM_H / 2, 14.5]} receiveShadow>
+          <boxGeometry args={[0.14, ROOM_H, 1.4]} />
+          <meshStandardMaterial color="#e4e2df" roughness={0.88} />
+        </mesh>
+        <mesh position={[2.9, 2.67, 13.3]} receiveShadow>
+          <boxGeometry args={[0.14, 0.86, 1.0]} />
           <meshStandardMaterial color="#e4e2df" roughness={0.88} />
         </mesh>
 
-        {Array.from({ length: 12 }, (_, i) => {
-          const z = 11.75 + i * 0.24;
-          return (
-            <group key={i} position={[3.16, 0, z]}>
-              <PcTower position={[0, 0, 0]} rotationY={Math.PI / 2} />
-              <PcTower position={[0, 0.42, 0]} rotationY={Math.PI / 2} />
-              <mesh position={[0, 1.02, 0]} castShadow>
-                <boxGeometry args={[0.06, 0.34, 0.2]} />
-                <meshStandardMaterial color="#94a3b8" roughness={0.5} />
+        {/* === MR. MAHANAMA'S OFFICE DOOR + 3D PIN KEYPAD on Right Hardware Corridor Wall (z = 13.3) === */}
+        <group position={[2.92, 0, 13.3]}>
+          {/* Outer White Door Frame Jambs & Header */}
+          <mesh position={[0, 1.12, -0.5]}>
+            <boxGeometry args={[0.08, 2.24, 0.08]} />
+            <meshStandardMaterial color="#f2f3f5" roughness={0.4} />
+          </mesh>
+          <mesh position={[0, 1.12, 0.5]}>
+            <boxGeometry args={[0.08, 2.24, 0.08]} />
+            <meshStandardMaterial color="#f2f3f5" roughness={0.4} />
+          </mesh>
+          <mesh position={[0, 2.22, 0]}>
+            <boxGeometry args={[0.08, 0.08, 1.08]} />
+            <meshStandardMaterial color="#f2f3f5" roughness={0.4} />
+          </mesh>
+
+          {/* Interactive 3D Electronic PIN Code Keypad Machine right beside Mr. Mahanama's Door */}
+          <DoorPinKeypad3D
+            position={[0.06, 1.32, 0.68]}
+            expectedPin={MAHANAMA_PIN}
+            unlocked={mahanamaUnlocked}
+            keyboardActive={mahanamaKeypadActive}
+            onUnlock={onMahanamaUnlock}
+          />
+
+          {/* Clickable Office Door Leaf — hinged at z = -0.46 */}
+          <group
+            ref={mahanamaDoorRef}
+            position={[0.01, 0, -0.46]}
+            onClick={(e) => {
+              e.stopPropagation();
+              onMahanamaDoorClick();
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              document.body.style.cursor = 'pointer';
+            }}
+            onPointerOut={() => {
+              document.body.style.cursor = 'auto';
+            }}
+          >
+            <group position={[0, 0, 0.46]}>
+              <mesh position={[0, 1.1, -0.43]}>
+                <boxGeometry args={[0.055, 2.18, 0.07]} />
+                <meshStandardMaterial color="#f4f5f7" roughness={0.38} />
               </mesh>
+              <mesh position={[0, 1.1, 0.43]}>
+                <boxGeometry args={[0.055, 2.18, 0.07]} />
+                <meshStandardMaterial color="#f4f5f7" roughness={0.38} />
+              </mesh>
+              {[0.06, 0.62, 1.16, 1.7, 2.15].map((ry, j) => (
+                <mesh key={j} position={[0, ry, 0]}>
+                  <boxGeometry args={[0.055, 0.06, 0.92]} />
+                  <meshStandardMaterial color="#f4f5f7" roughness={0.38} />
+                </mesh>
+              ))}
+              <mesh rotation={[0, Math.PI / 2, 0]} position={[0, 1.1, 0]}>
+                <planeGeometry args={[0.82, 2.04]} />
+                <meshPhysicalMaterial
+                  color="#d2e0f0"
+                  transparent
+                  opacity={0.28}
+                  roughness={0.18}
+                  side={2}
+                />
+              </mesh>
+              <mesh position={[0.048, 1.04, 0.35]}>
+                <boxGeometry args={[0.07, 0.18, 0.065]} />
+                <meshStandardMaterial color="#ffffff" roughness={0.35} />
+              </mesh>
+              <mesh position={[0.036, 1.44, 0]} rotation={[0, Math.PI / 2, 0]}>
+                <boxGeometry args={[0.46, 0.175, 0.014]} />
+                <meshStandardMaterial
+                  map={mahanamaSignTex}
+                  roughness={0.32}
+                  metalness={0.22}
+                />
+              </mesh>
+              <group position={[0.038, 1.88, 0]} rotation={[0, Math.PI / 2, 0]}>
+                <mesh>
+                  <torusGeometry args={[0.14, 0.036, 10, 22]} />
+                  <meshStandardMaterial color="#165a34" roughness={0.85} />
+                </mesh>
+                <mesh position={[0, 0.14, 0.025]}>
+                  <boxGeometry args={[0.08, 0.045, 0.025]} />
+                  <meshStandardMaterial color="#b91c1c" roughness={0.5} />
+                </mesh>
+              </group>
             </group>
-          );
-        })}
+          </group>
+        </group>
+
+        {/* PC Tower Stacks neatly flanking Mr. Mahanama's Doorway */}
+        {[11.68, 11.92, 12.16, 12.4, 14.3, 14.54].map((z, i) => (
+          <group key={i} position={[3.16, 0, z]}>
+            <PcTower position={[0, 0, 0]} rotationY={Math.PI / 2} />
+            <PcTower position={[0, 0.42, 0]} rotationY={Math.PI / 2} />
+            <mesh position={[0, 1.02, 0]} castShadow>
+              <boxGeometry args={[0.06, 0.34, 0.2]} />
+              <meshStandardMaterial color="#94a3b8" roughness={0.5} />
+            </mesh>
+          </group>
+        ))}
 
         {Array.from({ length: 9 }, (_, i) => (
           <mesh key={i} position={[4.76, 0.14, 11.8 + i * 0.34]} castShadow>
@@ -1417,16 +1529,12 @@ export function HardwareOffice({
           </mesh>
         ))}
 
-        <mesh position={[3.26, 0.26, 14.75]} castShadow>
-          <boxGeometry args={[0.45, 0.52, 0.42]} />
+        <mesh position={[3.26, 0.26, 14.88]} castShadow>
+          <boxGeometry args={[0.42, 0.48, 0.38]} />
           <meshStandardMaterial color="#b0895e" roughness={0.85} />
         </mesh>
-        <mesh position={[3.26, 0.72, 14.75]} castShadow>
-          <boxGeometry args={[0.4, 0.4, 0.38]} />
-          <meshStandardMaterial color="#c29b6e" roughness={0.85} />
-        </mesh>
 
-        {/* DOOR 3: FIRE EXIT Glass Door (z = 15.2) */}
+        {/* DOOR 3: Clickable FIRE EXIT Glass Door (z = 15.2) */}
         <group position={[0, 0, 15.2]}>
           <mesh position={[3.0, ROOM_H / 2, 0]}>
             <boxGeometry args={[0.14, ROOM_H, 0.1]} />
@@ -1450,7 +1558,21 @@ export function HardwareOffice({
               toneMapped={false}
             />
           </mesh>
-          <group ref={fireDoorRef} position={[3.08, 0, 0]}>
+          <group
+            ref={fireDoorRef}
+            position={[3.08, 0, 0]}
+            onClick={(e) => {
+              e.stopPropagation();
+              onEnterHardwareSide();
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              document.body.style.cursor = 'pointer';
+            }}
+            onPointerOut={() => {
+              document.body.style.cursor = 'auto';
+            }}
+          >
             <group position={[0.84, 0, 0]}>
               <mesh position={[-0.81, 1.1, 0]}>
                 <boxGeometry args={[0.07, 2.2, 0.055]} />
@@ -1497,100 +1619,6 @@ export function HardwareOffice({
           <boxGeometry args={[0.14, ROOM_H, 3.4]} />
           <meshStandardMaterial color="#e6e4e0" roughness={0.85} />
         </mesh>
-
-        {/* === MR. MAHANAMA'S OFFICE DOOR on Right Vestibule Wall (x = 2.88, z = 16.95) === */}
-        <group position={[2.88, 0, 16.95]}>
-          {/* Outer White Door Frame Jambs & Header */}
-          <mesh position={[0, 1.12, -0.5]}>
-            <boxGeometry args={[0.08, 2.24, 0.08]} />
-            <meshStandardMaterial color="#f2f3f5" roughness={0.4} />
-          </mesh>
-          <mesh position={[0, 1.12, 0.5]}>
-            <boxGeometry args={[0.08, 2.24, 0.08]} />
-            <meshStandardMaterial color="#f2f3f5" roughness={0.4} />
-          </mesh>
-          <mesh position={[0, 2.22, 0]}>
-            <boxGeometry args={[0.08, 0.08, 1.08]} />
-            <meshStandardMaterial color="#f2f3f5" roughness={0.4} />
-          </mesh>
-          {/* Dimly lit interior office backdrop behind door */}
-          <mesh position={[-0.03, 1.1, 0]} rotation={[0, Math.PI / 2, 0]}>
-            <planeGeometry args={[0.92, 2.16]} />
-            <meshStandardMaterial color="#1e2636" roughness={0.9} />
-          </mesh>
-
-          {/* Clickable Office Door Leaf — hinged at z = -0.46 */}
-          <group
-            ref={mahanamaDoorRef}
-            position={[0.01, 0, -0.46]}
-            onClick={(e) => {
-              e.stopPropagation();
-              setMahanamaDoorOpen((prev) => !prev);
-            }}
-            onPointerOver={(e) => {
-              e.stopPropagation();
-              document.body.style.cursor = 'pointer';
-            }}
-            onPointerOut={() => {
-              document.body.style.cursor = 'auto';
-            }}
-          >
-            <group position={[0, 0, 0.46]}>
-              {/* Vertical door stiles */}
-              <mesh position={[0, 1.1, -0.43]}>
-                <boxGeometry args={[0.055, 2.18, 0.07]} />
-                <meshStandardMaterial color="#f4f5f7" roughness={0.38} />
-              </mesh>
-              <mesh position={[0, 1.1, 0.43]}>
-                <boxGeometry args={[0.055, 2.18, 0.07]} />
-                <meshStandardMaterial color="#f4f5f7" roughness={0.38} />
-              </mesh>
-              {/* Horizontal muntin rails */}
-              {[0.06, 0.62, 1.16, 1.7, 2.15].map((ry, j) => (
-                <mesh key={j} position={[0, ry, 0]}>
-                  <boxGeometry args={[0.055, 0.06, 0.92]} />
-                  <meshStandardMaterial color="#f4f5f7" roughness={0.38} />
-                </mesh>
-              ))}
-              {/* Frosted glass door pane */}
-              <mesh rotation={[0, Math.PI / 2, 0]} position={[0, 1.1, 0]}>
-                <planeGeometry args={[0.82, 2.04]} />
-                <meshPhysicalMaterial
-                  color="#d2e0f0"
-                  transparent
-                  opacity={0.32}
-                  roughness={0.22}
-                  side={2}
-                />
-              </mesh>
-              {/* Door Handle on vestibule side (+X) */}
-              <mesh position={[0.048, 1.04, 0.35]}>
-                <boxGeometry args={[0.07, 0.18, 0.065]} />
-                <meshStandardMaterial color="#ffffff" roughness={0.35} />
-              </mesh>
-              {/* "Mr. Mahanama" Gold-Bordered Office Nameplate Plaque */}
-              <mesh position={[0.036, 1.44, 0]} rotation={[0, Math.PI / 2, 0]}>
-                <boxGeometry args={[0.46, 0.175, 0.014]} />
-                <meshStandardMaterial
-                  map={mahanamaSignTex}
-                  roughness={0.32}
-                  metalness={0.22}
-                />
-              </mesh>
-              {/* Festive Christmas Wreath on Mr. Mahanama's Door */}
-              <group position={[0.038, 1.88, 0]} rotation={[0, Math.PI / 2, 0]}>
-                <mesh>
-                  <torusGeometry args={[0.14, 0.036, 10, 22]} />
-                  <meshStandardMaterial color="#165a34" roughness={0.85} />
-                </mesh>
-                <mesh position={[0, 0.14, 0.025]}>
-                  <boxGeometry args={[0.08, 0.045, 0.025]} />
-                  <meshStandardMaterial color="#b91c1c" roughness={0.5} />
-                </mesh>
-              </group>
-            </group>
-          </group>
-        </group>
 
         <group position={[4.78, 0, 16.5]}>
           {[0.35, 0.95, 1.55, 2.15].map((sy, i) => (
