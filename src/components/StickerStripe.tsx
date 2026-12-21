@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import * as THREE from 'three';
 
-export const STICKER_COUNT = 26;
+export const STICKER_COUNT = 28;
 export const STICKER_URLS = Array.from(
   { length: STICKER_COUNT },
   (_, i) => `/stickers/sticker-${String(i + 1).padStart(2, '0')}.jpg`
@@ -199,7 +199,7 @@ export function StickerStripe({ onSelectSticker }: StickerStripeProps) {
   }, [textures]);
 
   const leftTextures = useMemo(() => textures.slice(0, 14), [textures]);
-  const rightTextures = useMemo(() => textures.slice(14, 26), [textures]);
+  const rightTextures = useMemo(() => textures.slice(14, 28), [textures]);
 
   return (
     <group name="christmas-sticker-stripes">
@@ -213,7 +213,7 @@ export function StickerStripe({ onSelectSticker }: StickerStripeProps) {
         onSelectSticker={onSelectSticker}
       />
 
-      {/* Right Sticker Stripe: Christmas Tree Top -> Back-Right Wall (12 stickers) */}
+      {/* Right Sticker Stripe: Christmas Tree Top -> Back-Right Wall (14 stickers) */}
       <StripeRun
         start={[0.55, 2.24, -2.4]}
         end={[4.72, 2.34, -3.96]}
